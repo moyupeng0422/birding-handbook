@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>{{TITLE}}</title>
+<style>
+:root {
+  --green: #2d5016;
+  --green-light: #4a7c28;
+  --green-pale: #e8f0e0;
+  --brown: #8b6914;
+  --brown-light: #c67b30;
+  --cream: #faf8f4;
+  --card-bg: #ffffff;
+  --text: #2c2c2c;
+  --text-light: #6b6b6b;
+  --border: #e0ddd6;
+  --shadow: rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+  color: white;
+  padding: 20px 16px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.header .subtitle { font-size: 13px; opacity: 0.85; }
+.loc-tabs {
+  display: flex; gap: 0; margin-top: 10px;
+  background: rgba(255,255,255,0.1); border-radius: 10px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 3px;
+}
+.loc-tabs::-webkit-scrollbar { display: none; }
+.loc-tab {
+  flex-shrink: 0; padding: 6px 16px; border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.7); cursor: pointer;
+  transition: all 0.2s; white-space: nowrap;
+  user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.loc-tab.active { background: rgba(255,255,255,0.25); color: white; }
+.loc-tab:active { opacity: 0.8; }
+.header .stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.stats .stat-item { display: flex; align-items: center; gap: 6px; }
+.stats .stat-num { font-size: 18px; font-weight: 700; }
+#targetStat { text-align: center; line-height: 1.4; font-size: 15px; font-weight: 700; }
+
+/* Search */
+.search-bar {
+  padding: 10px 16px;
+  background: var(--cream);
+  position: sticky;
+  top: 0;
+  z-index: 99;
+  border-bottom: 1px solid var(--border);
+}
+.search-bar input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  background: white;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-bar input:focus { border-color: var(--green-light); }
+
+/* Family nav */
+.family-nav {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+.family-nav::-webkit-scrollbar { display: none; }
+.family-tag {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  background: var(--green-pale);
+  color: var(--green);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.family-tag.active, .family-tag:active {
+  background: var(--green);
+  color: white;
+}
+
+/* Container */
+.container { max-width: 800px; margin: 0 auto; padding: 12px 16px 80px; }
+
+/* Family title */
+.fam-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--green);
+  padding: 12px 0 8px;
+  border-bottom: 2px solid var(--green-pale);
+  margin-bottom: 12px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fam-title .fam-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-light);
+  background: var(--green-pale);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* Bird card - two column layout */
+.card {
+  position: relative;
+  background: var(--card-bg);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px var(--shadow);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.card:has(.card-checkbox:checked) .card-body { background: #f0f7ec; }
+.card.seen .card-body { background: #f0f7ec; }
+.card:active { transform: scale(0.98); }
+.target-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba(255,255,255,0.85);
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+  padding: 0;
+}
+.target-btn:hover { background: #fff; transform: scale(1.1); }
+.target-btn.active { color: var(--brown-light); font-weight: 700; }
+.card.target { border-left: 3px solid var(--brown-light); }
+.card-body { display: flex; padding: 12px; gap: 14px; }
+.card-body-v { flex-direction: column; align-items: center; }
+.card-img {
+  height: 180px;
+  width: auto;
+  max-width: 100%;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--green-pale);
+  align-self: flex-start;
+  object-fit: contain;
+}
+.lazy-img[data-src] {
+  background: var(--green-pale);
+  min-height: 100px;
+}
+.card-img-v {
+  height: auto;
+  width: 100%;
+  background: transparent;
+}
+.card-img-placeholder {
+  width: 160px;
+  min-height: 160px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--green-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-light);
+}
+.card-info { flex: 1; min-width: 0; }
+.card-body-v .card-info { width: 100%; }
+.card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.card-checkbox {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--green);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.card-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+.card:has(.card-checkbox:checked) .card-name { color: var(--green); text-decoration: line-through; opacity: 0.7; }
+.card-name.seen { color: var(--green); text-decoration: line-through; opacity: 0.7; }
+.card-en {
+  font-size: 11px;
+  color: var(--text-light);
+  font-style: italic;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-cnt {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--brown);
+  background: #fdf3e1;
+  padding: 1px 7px;
+  border-radius: 8px;
+  margin-left: 4px;
+}
+.card-similar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--brown-light);
+  cursor: pointer;
+  margin-top: 4px;
+  text-decoration: none;
+  border-bottom: 1px dashed var(--brown-light);
+  padding-right: 4px;
+  user-select: none;
+}
+.card-similar-link .arrow {
+  display: inline-block;
+  transition: transform 0.3s;
+  font-size: 10px;
+}
+.card-similar-link.expanded .arrow {
+  transform: rotate(90deg);
+}
+
+/* Inline similar species panel (details/summary) */
+.card-similar-panel {
+  margin: 0 12px;
+  border-radius: 10px;
+  background: #fff8f0;
+  overflow: hidden;
+}
+.card-similar-panel summary {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-similar-panel summary::-webkit-details-marker { display: none; }
+.card-similar-panel summary .arrow {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.card-similar-panel[open] summary .arrow {
+  transform: rotate(90deg);
+}
+.card-similar-panel .panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+.card-similar-panel .panel-analysis {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text);
+  background: #fff3e6;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--brown-light);
+  margin-bottom: 10px;
+}
+.inline-compare-grid {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.inline-compare-grid::-webkit-scrollbar { display: none; }
+.inline-compare-item {
+  min-width: 220px;
+  max-width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.inline-compare-v {
+  flex-direction: column;
+  align-items: center;
+  max-width: 260px;
+}
+.inline-compare-v .slide-text { width: 100%; }
+.inline-compare-img {
+  max-height: 160px;
+  width: auto;
+  max-width: 180px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.inline-compare-img-v {
+  height: auto;
+  width: 100%;
+  background: transparent;
+}
+.inline-compare-name {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.inline-compare-en {
+  font-size: 12px;
+  color: var(--text-light);
+  font-style: italic;
+  margin-bottom: 6px;
+}
+.inline-compare-diff {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  background: #fff8f0;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+@media (min-width: 600px) {
+  .inline-compare-item { min-width: 180px; }
+  .inline-compare-img { max-height: 180px; }
+}
+
+/* Features (inside card-info right column) */
+.features { padding: 0; }
+.feat-item {
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.feat-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 6px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.feat-label.look { background: #e0f2e0; color: var(--green); }
+.feat-label.habit { background: #dde8f8; color: #3366aa; }
+
+/* Similar species section */
+.similar-section {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 3px solid var(--brown-light);
+}
+.similar-section-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--brown);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.similar-group {
+  margin-bottom: 24px;
+  border-radius: 14px;
+  transition: box-shadow 0.3s;
+}
+
+/* Swipe container - CSS native scroll */
+.swipe-container {
+  margin-bottom: 4px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: 0 2px 8px var(--shadow);
+  overflow: hidden;
+}
+.swipe-track {
+  display: flex;
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+}
+.swipe-track.dragging { transition: none; }
+.swipe-slide {
+  min-width: 100%;
+  flex-shrink: 0;
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.swipe-slide-v {
+  flex-direction: column;
+  align-items: center;
+}
+.swipe-slide-v .slide-text { width: 100%; }
+.swipe-slide .slide-img {
+  max-height: 160px;
+  width: auto;
+  max-width: 180px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.slide-img-v {
+  height: auto;
+  width: 100%;
+  background: transparent;
+}
+.swipe-slide .slide-name {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.swipe-slide .slide-en {
+  font-size: 12px;
+  color: var(--text-light);
+  font-style: italic;
+  margin-bottom: 6px;
+}
+.swipe-slide .slide-text {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: break-all;
+}
+.swipe-slide .slide-diff {
+  font-size: 13px;
+  color: var(--text);
+  background: #fff8f0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  word-break: break-all;
+  border-left: 3px solid var(--brown-light);
+  line-height: 1.7;
+}
+
+/* Swipe indicators */
+.swipe-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0 14px;
+}
+.swipe-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.swipe-dot.active {
+  background: var(--brown-light);
+  transform: scale(1.3);
+}
+
+/* Analysis box */
+.analysis-box {
+  background: #fff8f0;
+  border: 1px solid #f0dcc0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+}
+.analysis-box .analysis-title {
+  font-weight: 700;
+  color: var(--brown);
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.group-title-bar {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+/* Desktop: side by side */
+@media (min-width: 600px) {
+  .swipe-container { overflow: visible; padding: 8px; }
+  .swipe-indicators { display: none; }
+  .swipe-track { flex-wrap: wrap; }
+  .swipe-slide { min-width: calc(50% - 12px); flex: 0 0 calc(50% - 12px); }
+  .card-img { height: 220px; }
+}
+
+/* No results */
+.no-results {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-light);
+  font-size: 14px;
+  display: none;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-light);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+}
+</style>
+<script>{{PHOTO_DATA}}</script>
+</head>
+<body>
+
+<div class="header">
+  <h1>{{TITLE}}</h1>
+  <div class="loc-tabs" id="locTabs" style="display:none">{{LOC_TABS}}</div>
+  <div class="stats">
+    <div class="stat-item"><span class="stat-num" id="totalCount">{{TOTAL_COUNT}}</span>种</div>
+    <div class="stat-item"><span class="stat-num" id="seenCount">0</span>已见</div>
+    <div class="stat-item"><span class="stat-num" id="unseenCount">0</span>未见</div>
+    <div class="stat-item" id="targetStat" style="display:none"><span id="targetCount"></span></div>
+  </div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="搜索鸟名（中/英/拉丁学名）...">
+</div>
+
+<div class="family-nav" id="familyNav">
+{{FAMILY_NAV}}
+</div>
+
+<div class="container">
+  <div class="no-results" id="noResults" style="display:none">没有找到匹配的鸟种</div>
+  <div id="birdList">
+{{BIRD_LIST}}
+  </div>
+
+  <div class="similar-section" id="similarSection">
+    <div class="similar-section-title">相似种对比</div>
+    <div id="similarList">
+{{SIMILAR_GROUPS}}
+    </div>
+  </div>
+
+  <div class="footer">{{FOOTER}}</div>
+</div>
+
+<script>
+(function() {
+  // === Multi-location support ===
+  var isMultiLoc = typeof locationsData !== 'undefined' && locationsData.length > 1;
+  var currentLocIdx = 0;
+  var locSeenState = {};
+  var locTargetState = {};
+
+  // === Photo loading ===
+  function loadPhotos() {
+    if (typeof photoData !== 'undefined') {
+      var imgs = document.querySelectorAll('img.lazy-img[data-src]');
+      for (var i = 0; i < imgs.length; i++) {
+        var src = photoData[imgs[i].getAttribute('data-src')];
+        if (src) {
+          imgs[i].src = src;
+          imgs[i].removeAttribute('data-src');
+          imgs[i].classList.remove('lazy-img');
+        }
+      }
+    }
+  }
+
+  // === Checkbox & Persistence ===
+  var STORAGE_KEY = '{{STORAGE_KEY}}';
+  var seenArr = [];
+  try { seenArr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) {}
+  function isSeen(zh) { return seenArr.indexOf(zh) !== -1; }
+  function toggleSeen(zh, val) {
+    if (val && seenArr.indexOf(zh) === -1) seenArr.push(zh);
+    if (!val) { var i = seenArr.indexOf(zh); if (i !== -1) seenArr.splice(i, 1); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seenArr)); } catch(e) {}
+  }
+
+  // === Target & Persistence ===
+  var STORAGE_KEY_TARGETS = STORAGE_KEY + '_targets';
+  var targetArr = [];
+  try { targetArr = JSON.parse(localStorage.getItem(STORAGE_KEY_TARGETS) || '[]'); } catch(e) {}
+  function isTarget(zh) { return targetArr.indexOf(zh) !== -1; }
+  function toggleTarget(zh, val) {
+    if (val && targetArr.indexOf(zh) === -1) targetArr.push(zh);
+    if (!val) { var i = targetArr.indexOf(zh); if (i !== -1) targetArr.splice(i, 1); }
+    try { localStorage.setItem(STORAGE_KEY_TARGETS, JSON.stringify(targetArr)); } catch(e) {}
+  }
+
+  function updateStats() {
+    var total = document.querySelectorAll('.bird-card').length;
+    document.getElementById('seenCount').textContent = seenArr.length;
+    document.getElementById('unseenCount').textContent = total - seenArr.length;
+    var tSeen = 0;
+    for (var t = 0; t < targetArr.length; t++) { if (isSeen(targetArr[t])) tSeen++; }
+    var targetCountEl = document.getElementById('targetCount');
+    var targetStatEl = document.getElementById('targetStat');
+    if (targetArr.length > 0) {
+      targetCountEl.innerHTML = '目标 ' + targetArr.length + '种<br>已见 ' + tSeen;
+      if (targetStatEl) targetStatEl.style.display = '';
+    } else {
+      targetCountEl.textContent = '';
+      if (targetStatEl) targetStatEl.style.display = 'none';
+    }
+  }
+
+  // === Restore visual states ===
+  function restoreStates() {
+    var cbs = document.querySelectorAll('.card-checkbox');
+    for (var ci = 0; ci < cbs.length; ci++) {
+      var cb = cbs[ci];
+      if (isSeen(cb.dataset.bird)) {
+        cb.checked = true;
+        var card = cb.closest ? cb.closest('.card') : null;
+        if (card) card.classList.add('seen');
+        var nm = cb.parentElement.querySelector('.card-name');
+        if (nm) nm.classList.add('seen');
+      }
+    }
+    var tbs = document.querySelectorAll('.target-btn');
+    for (var ti = 0; ti < tbs.length; ti++) {
+      var tb = tbs[ti];
+      if (isTarget(tb.dataset.bird)) {
+        tb.classList.add('active');
+        tb.textContent = '★';
+        var tcard = tb.closest ? tb.closest('.card') : null;
+        if (tcard) tcard.classList.add('target');
+      }
+    }
+  }
+
+  // === Similar panel smooth scroll ===
+  function initSimilarPanels() {
+    document.querySelectorAll('.card-similar-panel > summary').forEach(function(sum) {
+      sum.addEventListener('click', function() {
+        var panel = this.parentElement;
+        if (panel.open) {
+          setTimeout(function() { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50);
+        }
+      });
+    });
+  }
+
+  // === Swipe for bottom comparison ===
+  function initSwipeContainers() {
+    var containers = document.querySelectorAll('.swipe-container');
+    for (var ci = 0; ci < containers.length; ci++) {
+      (function(container) {
+        var track = container.querySelector('.swipe-track');
+        var slides = track.querySelectorAll('.swipe-slide');
+        var total = slides.length;
+        if (total <= 1) return;
+        var current = 0, startX = 0, moveX = 0, dragging = false;
+
+        function goTo(idx) {
+          current = Math.max(0, Math.min(idx, total - 1));
+          track.style.transform = 'translateX(-' + (current * 100) + '%)';
+          var dots = container.querySelectorAll('.swipe-dot');
+          for (var d = 0; d < dots.length; d++) {
+            if (d === current) dots[d].classList.add('active');
+            else dots[d].classList.remove('active');
+          }
+        }
+        track.addEventListener('touchstart', function(e) {
+          startX = e.touches[0].clientX; dragging = true; track.classList.add('dragging');
+        }, { passive: true });
+        track.addEventListener('touchmove', function(e) {
+          if (!dragging) return;
+          moveX = e.touches[0].clientX - startX;
+          track.style.transform = 'translateX(' + (-(current * container.offsetWidth) + moveX) + 'px)';
+        }, { passive: true });
+        track.addEventListener('touchend', function() {
+          dragging = false; track.classList.remove('dragging');
+          if (Math.abs(moveX) > 50) goTo(current + (moveX < 0 ? 1 : -1));
+          else goTo(current);
+          moveX = 0;
+        });
+        var dots = container.querySelectorAll('.swipe-dot');
+        for (var d = 0; d < dots.length; d++) {
+          dots[d].addEventListener('click', (function(idx) {
+            return function() { goTo(idx); };
+          })(d));
+        }
+      })(containers[ci]);
+    }
+  }
+
+  // === Location switching ===
+  function switchLocation(idx) {
+    if (idx === currentLocIdx) return;
+    locSeenState[currentLocIdx] = seenArr.slice();
+    locTargetState[currentLocIdx] = targetArr.slice();
+    currentLocIdx = idx;
+    var loc = locationsData[idx];
+
+    document.querySelector('.header h1').textContent = loc.title;
+    document.getElementById('totalCount').textContent = loc.totalCount;
+    document.getElementById('familyNav').innerHTML = loc.familyNav;
+    document.getElementById('birdList').innerHTML = loc.birdList;
+    document.getElementById('similarList').innerHTML = loc.similarGroups;
+
+    STORAGE_KEY = loc.storageKey;
+    STORAGE_KEY_TARGETS = STORAGE_KEY + '_targets';
+
+    seenArr = locSeenState[idx] || [];
+    targetArr = locTargetState[idx] || [];
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      for (var s = 0; s < saved.length; s++) {
+        if (seenArr.indexOf(saved[s]) === -1) seenArr.push(saved[s]);
+      }
+    } catch(e) {}
+    try {
+      var savedT = JSON.parse(localStorage.getItem(STORAGE_KEY_TARGETS) || '[]');
+      for (var t = 0; t < savedT.length; t++) {
+        if (targetArr.indexOf(savedT[t]) === -1) targetArr.push(savedT[t]);
+      }
+    } catch(e) {}
+
+    document.getElementById('searchInput').value = '';
+    loadPhotos();
+    restoreStates();
+    updateStats();
+    initSimilarPanels();
+    initSwipeContainers();
+
+    var tabs = document.querySelectorAll('.loc-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', i === idx);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  // === Initialize ===
+  loadPhotos();
+  restoreStates();
+  updateStats();
+  initSimilarPanels();
+  initSwipeContainers();
+
+  // === Event listeners ===
+  document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('card-checkbox')) {
+      toggleSeen(e.target.dataset.bird, e.target.checked);
+      updateStats();
+      var card = e.target.closest ? e.target.closest('.card') : null;
+      if (card) card.classList.toggle('seen', e.target.checked);
+      var nm = e.target.parentElement.querySelector('.card-name');
+      if (nm) nm.classList.toggle('seen', e.target.checked);
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest ? e.target.closest('.target-btn') : null;
+    if (!btn) return;
+    e.preventDefault();
+    var zh = btn.dataset.bird;
+    var val = !btn.classList.contains('active');
+    toggleTarget(zh, val);
+    btn.classList.toggle('active', val);
+    btn.textContent = val ? '★' : '☆';
+    var card = btn.closest ? btn.closest('.card') : null;
+    if (card) card.classList.toggle('target', val);
+    updateStats();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    var hasResult = false;
+    var cards = document.querySelectorAll('.bird-card');
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var match = !q || (c.dataset.zh||'').toLowerCase().indexOf(q) !== -1
+        || (c.dataset.en||'').toLowerCase().indexOf(q) !== -1
+        || (c.dataset.latin||'').toLowerCase().indexOf(q) !== -1;
+      c.style.display = match ? '' : 'none';
+      if (match) hasResult = true;
+    }
+    var groups = document.querySelectorAll('.fam-group');
+    for (var j = 0; j < groups.length; j++) {
+      var g = groups[j];
+      var vis = g.querySelectorAll('.bird-card[style=""], .bird-card:not([style])');
+      var hasVis = false;
+      for (var k = 0; k < vis.length; k++) {
+        if (vis[k].style.display !== 'none') { hasVis = true; break; }
+      }
+      g.style.display = hasVis ? '' : 'none';
+    }
+    document.getElementById('noResults').style.display = hasResult || !q ? 'none' : 'block';
+  });
+
+  document.getElementById('familyNav').addEventListener('click', function(e) {
+    var tag = e.target.closest ? e.target.closest('.family-tag') : null;
+    if (!tag) return;
+    var allTags = document.querySelectorAll('.family-tag');
+    for (var i = 0; i < allTags.length; i++) allTags[i].classList.remove('active');
+    tag.classList.add('active');
+    var fam = tag.dataset.family;
+
+    if (fam === 'target') {
+      var cards = document.querySelectorAll('.bird-card');
+      for (var c = 0; c < cards.length; c++) {
+        cards[c].style.display = cards[c].classList.contains('target') ? '' : 'none';
+      }
+      var groups = document.querySelectorAll('.fam-group');
+      for (var j = 0; j < groups.length; j++) {
+        var vis = groups[j].querySelectorAll('.bird-card.target');
+        var hasVis = false;
+        for (var k = 0; k < vis.length; k++) {
+          if (vis[k].style.display !== 'none') { hasVis = true; break; }
+        }
+        groups[j].style.display = hasVis ? '' : 'none';
+      }
+    } else {
+      var groups = document.querySelectorAll('.fam-group');
+      for (var j = 0; j < groups.length; j++) {
+        groups[j].style.display = (fam === 'all' || groups[j].dataset.family === fam) ? '' : 'none';
+      }
+      if (fam === 'all') {
+        var cards = document.querySelectorAll('.bird-card');
+        for (var c = 0; c < cards.length; c++) cards[c].style.display = '';
+      }
+    }
+  });
+
+  // === Tab click handler ===
+  if (isMultiLoc) {
+    document.getElementById('locTabs').addEventListener('click', function(e) {
+      var tab = e.target.closest ? e.target.closest('.loc-tab') : null;
+      if (!tab) return;
+      var idx = parseInt(tab.getAttribute('data-loc-idx'), 10);
+      if (!isNaN(idx)) switchLocation(idx);
+    });
+  }
+})();
+</script>
+</body>
+</html>

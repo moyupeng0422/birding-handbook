@@ -1,0 +1,23 @@
+{
+  "skill_name": "birding-handbook",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我用这个鸟种Excel制作一份观鸟手册：D:/workbuddy/species_data.json（已有species_data.json格式），地点是瓦屋山。照片从懂鸟网获取。",
+      "expected_output": "生成一个自包含HTML观鸟手册文件，包含10种啄木鸟的照片、识别特征、相似种对比。文件大小约196KB。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "我有一份鸟种列表，只有5种鸟：白鹡鸰、灰鹡鸰、黄鹡鸰、山鹡鸰、黄头鹡鸰。帮我制作一份观鸟手册，地点是杭州西湖。",
+      "expected_output": "生成HTML手册，包含5种鹡鸰的识别特征和相似种对比（鹡鸰属容易混淆）。照片可能部分缺失，缺失的显示占位符。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "用 D:/workbuddy/species_data.json 中的数据制作观鸟手册，但这次不要包含相似种对比（similar_groups为空）。",
+      "expected_output": "生成HTML手册，10种鸟的卡片正常显示，但没有相似种对比面板和底部对比章节。",
+      "files": []
+    }
+  ]
+}
